@@ -1,0 +1,74 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://memories/modulo_dumont/scripts/dumont_entry.gd" id="1_dumont"]
+
+[node name="DumontEntry" type="Node2D"]
+script = ExtResource("1_dumont")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.18, 0.24, 0.22, 1)
+
+[node name="AviationThemeAccent" type="ColorRect" parent="Background"]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 100.0
+offset_right = 952.0
+offset_bottom = 548.0
+color = Color(0.24, 0.32, 0.28, 1)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -180.0
+offset_right = 300.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "🛩️ MEMÓRIA: ALBERTO SANTOS DUMONT"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Paris, 1906 - Campo de Bagatelle (Cenário Inicial)"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+text = "Você ingressou na memória histórica através da biblioteca!
+O módulo é executado de forma independente do Hub."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="CompleteButton" type="Button" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+text = "🏆 Simular Conclusão do Episódio (Desbloquear Artefato e Voltar)"
+
+[node name="ReturnButton" type="Button" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+text = "⬅️ Sair da Memória e Voltar ao Hub"

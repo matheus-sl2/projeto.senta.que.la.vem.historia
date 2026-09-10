@@ -73,37 +73,33 @@ func _on_memory_requested(memory_id: String) -> void:
 func _start_transition_to_memory(memory_id: String, scene_path: String) -> void:
 	current_state = GameState.LOADING_TRANSITION
 	active_memory_id = memory_id
-	print("[GameManager] Iniciando transição para a memória: ", memory_id)
+	print("[GameManager] Iniciando transição para a memória: %s (%s)" % [memory_id, scene_path])
 
 	if has_node("/root/EventBus"):
 		get_node("/root/EventBus").memory_loading_started.emit(memory_id)
 
-	# Carrega a cena assincronamente ou diretamente
-	var packed_scene := load(scene_path) as PackedScene
-	if packed_scene == null:
-		push_error("[GameManager] Falha ao carregar PackedScene: " + scene_path)
+	# Efetua a troca de cena padrão da Godot
+	var err := get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		push_error("[GameManager] Falha ao trocar para a cena da memória: %s (Erro: %d)" % [scene_path, err])
 		current_state = GameState.IN_HUB
 		return
 
-	var memory_instance := packed_scene.instantiate()
+	# Aguarda a nova cena ser adicionada à árvore e estar pronta
+	await get_tree().tree_changed
+	await get_tree().process_frame
 
-	# Injeta estado salvo inicial na memória caso ela implemente o método initialize
-	var initial_data := {}
-	if has_node("/root/SaveManager"):
-		initial_data = get_node("/root/SaveManager").get_memory_data(memory_id)
+	var current := get_tree().current_scene
+	if current != null:
+		var initial_data := {}
+		if has_node("/root/SaveManager"):
+			initial_data = get_node("/root/SaveManager").get_memory_data(memory_id)
 
-	if memory_instance.has_method("initialize_memory"):
-		memory_instance.call("initialize_memory", initial_data)
+		if current.has_method("initialize_memory"):
+			current.call("initialize_memory", initial_data)
 
-	# Se a instância expuser o sinal 'concluido' diretamente, conectamos como garantia
-	if memory_instance.has_signal("concluido"):
-		memory_instance.connect("concluido", Callable(self, "_on_memory_native_concluido"))
-
-	# Efetua a substituição da árvore de cenas
-	var tree := get_tree()
-	tree.root.add_child(memory_instance)
-	tree.current_scene.queue_free()
-	tree.current_scene = memory_instance
+		if current.has_signal("concluido") and not current.is_connected("concluido", Callable(self, "_on_memory_native_concluido")):
+			current.connect("concluido", Callable(self, "_on_memory_native_concluido"))
 
 	current_state = GameState.IN_MEMORY
 	print("[GameManager] Memória carregada com sucesso: ", memory_id)
