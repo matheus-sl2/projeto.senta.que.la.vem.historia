@@ -1,0 +1,54 @@
+class_name EventBusNode
+extends Node
+
+## EventBus (Autoload)
+## Central de eventos desacoplada para comunicação entre o Hub, Memórias e Core.
+## Garante que nenhum módulo dependa diretamente de outro (arquitetura para DLCs).
+
+# ------------------------------------------------------------------------------
+# SINAIS DE TRANSIÇÃO E CICLO DE VIDA DE MEMÓRIAS
+# ------------------------------------------------------------------------------
+
+## Disparado pelo Hub ao interagir com um livro/objeto que inicia uma memória
+signal memory_requested(memory_id: String)
+
+## Disparado quando o carregamento da memória inicia
+signal memory_loading_started(memory_id: String)
+
+## Disparado quando a cena da memória foi carregada e instanciada
+signal memory_started(memory_id: String)
+
+## Disparado pelo módulo de memória quando o objetivo/puzzle histórico é concluído com sucesso
+## result_data pode conter artefatos desbloqueados, notas históricas obtidas, etc.
+signal memory_completed(memory_id: String, result_data: Dictionary)
+
+## Disparado quando o jogador solicita sair da memória e voltar ao Hub
+signal memory_exit_requested(memory_id: String)
+
+## Disparado quando a transição de volta ao Hub é concluída
+signal hub_entered()
+
+
+# ------------------------------------------------------------------------------
+# SINAIS DE PROGRESSÃO E PUZZLES HISTÓRICOS (GENÉRICOS)
+# ------------------------------------------------------------------------------
+
+## Disparado dentro de uma memória quando um puzzle/desafio histórico é resolvido
+signal puzzle_solved(memory_id: String, puzzle_id: String, details: Dictionary)
+
+## Disparado quando uma nota histórica/documento de época é coletado pelo jogador
+signal document_collected(memory_id: String, doc_id: String)
+
+
+# ------------------------------------------------------------------------------
+# SINAIS DE SISTEMA E SAVE/LOAD
+# ------------------------------------------------------------------------------
+
+## Notificação de salvamento efetuado
+signal game_saved()
+
+## Notificação de carregamento concluído
+signal game_loaded()
+
+## Notificação de erro de salvamento/carregamento
+signal save_error(error_message: String)
