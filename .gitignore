@@ -1,0 +1,36 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+# Pastas e arquivos ocultos da Godot 4.x (Essencial)
+.godot/
+
+# Arquivos da Godot 3.x (Caso faça downgrade ou importe algo antigo)
+.import/
+export.cfg
+export_presets.cfg
+
+# Arquivos gerados por builds e exportações (Mantenha seus executáveis fora do Git)
+export/
+builds/
+bin/
+*.a
+*.apk
+*.aab
+*.ipa
+*.exe
+*.pck
+
+# Arquivos de sistema operacional (Mac/Windows)
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs e Crash reports
+mono_crash.*.json
+*.log
