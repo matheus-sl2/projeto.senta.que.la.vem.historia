@@ -25,7 +25,8 @@ const HUB_SCENE_PATH: String = "res://hub/scenes/hub_main.tscn"
 ## Mapeamento de cenas de entrada de cada memória/DLC e capítulos
 var memory_registry: Dictionary = {
 	"modulo_dumont": "res://memories/modulo_dumont/scenes/dumont_entry.tscn",
-	"cap_1": "res://memories/modulo_dumont/scenes/puzzle_trilhos.tscn",
+	"cap_1": "res://memories/modulo_dumont/scenes/fazenda_arindeuva.tscn",
+	"cap_1_fazenda": "res://memories/modulo_dumont/scenes/fazenda_arindeuva.tscn",
 	"cap_1_trilhos": "res://memories/modulo_dumont/scenes/puzzle_trilhos.tscn",
 	"cap_1_engrenagens": "res://memories/modulo_dumont/scenes/puzzle_engrenagens.tscn",
 	"cap_2": "res://memories/modulo_dumont/scenes/dumont_entry.tscn",

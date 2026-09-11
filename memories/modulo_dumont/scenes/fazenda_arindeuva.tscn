@@ -1,0 +1,396 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://memories/modulo_dumont/scripts/chapter_1_manager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://hub/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://core/item_dispenser.tscn" id="3_dispenser"]
+[ext_resource type="PackedScene" path="res://core/item_slot.tscn" id="4_slot"]
+[ext_resource type="PackedScene" path="res://core/readable_item.tscn" id="5_doc"]
+[ext_resource type="PackedScene" path="res://core/memory_exit.tscn" id="6_exit"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boundary_h"]
+size = Vector2(2800, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_boundary_v"]
+size = Vector2(40, 960)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fence"]
+size = Vector2(340, 36)
+
+[node name="FazendaArindeuva" type="Node2D"]
+script = ExtResource("1_manager")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+
+[node name="TerrainVisuals" type="Node2D" parent="."]
+
+[node name="GlobalGrass" type="ColorRect" parent="TerrainVisuals"]
+offset_right = 2700.0
+offset_bottom = 920.0
+color = Color(0.14, 0.18, 0.13, 1)
+
+[node name="CoffeePlantationNorth" type="ColorRect" parent="TerrainVisuals"]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 2660.0
+offset_bottom = 200.0
+color = Color(0.1, 0.26, 0.12, 1)
+
+[node name="CoffeePlantationSouth" type="ColorRect" parent="TerrainVisuals"]
+offset_left = 40.0
+offset_top = 700.0
+offset_right = 2660.0
+offset_bottom = 880.0
+color = Color(0.1, 0.26, 0.12, 1)
+
+[node name="Trail1_2" type="ColorRect" parent="TerrainVisuals"]
+offset_left = 560.0
+offset_top = 430.0
+offset_right = 1060.0
+offset_bottom = 530.0
+color = Color(0.26, 0.2, 0.14, 1)
+
+[node name="Trail2_3" type="ColorRect" parent="TerrainVisuals"]
+offset_left = 1680.0
+offset_top = 430.0
+offset_right = 2080.0
+offset_bottom = 530.0
+color = Color(0.26, 0.2, 0.14, 1)
+
+[node name="WorldBoundsAndObstacles" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 2
+
+[node name="WallTop" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(1350, 20)
+shape = SubResource("RectangleShape2D_boundary_h")
+
+[node name="WallBottom" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(1350, 900)
+shape = SubResource("RectangleShape2D_boundary_h")
+
+[node name="WallLeft" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(20, 460)
+shape = SubResource("RectangleShape2D_boundary_v")
+
+[node name="WallRight" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(2680, 460)
+shape = SubResource("RectangleShape2D_boundary_v")
+
+[node name="FenceNorthTrail1" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(810, 410)
+shape = SubResource("RectangleShape2D_fence")
+
+[node name="FenceSouthTrail1" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(810, 550)
+shape = SubResource("RectangleShape2D_fence")
+
+[node name="FenceNorthTrail2" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(1880, 410)
+shape = SubResource("RectangleShape2D_fence")
+
+[node name="FenceSouthTrail2" type="CollisionShape2D" parent="WorldBoundsAndObstacles"]
+position = Vector2(1880, 550)
+shape = SubResource("RectangleShape2D_fence")
+
+[node name="Zone_1_Spawn" type="Node2D" parent="."]
+position = Vector2(60, 160)
+
+[node name="SedeFloor" type="ColorRect" parent="Zone_1_Spawn"]
+offset_right = 500.0
+offset_bottom = 520.0
+color = Color(0.24, 0.2, 0.16, 1)
+
+[node name="SedeBorder" type="ColorRect" parent="Zone_1_Spawn/SedeFloor"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 494.0
+offset_bottom = 514.0
+color = Color(0.3, 0.25, 0.2, 1)
+
+[node name="SedeTitle" type="Label" parent="Zone_1_Spawn/SedeFloor"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 16.0
+offset_right = 490.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.95, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+text = "🏛️ ZONA 1: SEDE & ARQUIVOS DE ARINDEÚVA"
+horizontal_alignment = 1
+
+[node name="DiaryFragments" type="Node2D" parent="Zone_1_Spawn"]
+
+[node name="DiarioCabangu" parent="Zone_1_Spawn/DiaryFragments" groups=["diary_fragments"] instance=ExtResource("5_doc")]
+position = Vector2(160, 180)
+speaker_name = "Diário da Família Dumont"
+title = "📜 Diário: Origens e Cabangu (1873)"
+historical_text = "Registro de Nascimento - Sítio Cabangu (20 de julho de 1873):
+
+'Nasce Alberto Santos Dumont, no exato dia em que seu pai, o engenheiro Henrique Dumont (formado pela prestigiosa École Centrale de Paris), completa 41 anos. Sua mãe, Francisca de Paula Santos, descende de tradicional família de cafeicultores. O sexto de oito irmãos, Alberto cresceu maravilhado pelos livros de Júlio Verne e pelos primeiros relatos dos balões dos irmãos Montgolfier.'"
+
+[node name="DiarioArindeuva" parent="Zone_1_Spawn/DiaryFragments" groups=["diary_fragments"] instance=ExtResource("5_doc")]
+position = Vector2(360, 180)
+speaker_name = "Diário da Fazenda Arindeúva"
+title = "📜 Diário: O Império de Arindeúva (1890)"
+historical_text = "Anotações da Fazenda Arindeúva (Ribeirão Preto, SP):
+
+'Com mais de quatro milhões de pés de café, nossa propriedade conta com 96 quilômetros de ferrovias internas e sete locomotivas a vapor Baldwin. O jovem Alberto pilota as locomotivas pelos trilhos e passa horas observando o maquinismo a vapor da usina de despolpamento. É aqui que ele aprende a superioridade do movimento circular contínuo.'"
+
+[node name="Zone_2_Trilhos" type="Node2D" parent="."]
+position = Vector2(1060, 160)
+
+[node name="ClearingGround" type="ColorRect" parent="Zone_2_Trilhos"]
+offset_right = 620.0
+offset_bottom = 520.0
+color = Color(0.2, 0.16, 0.12, 1)
+
+[node name="ClearingBorder" type="ColorRect" parent="Zone_2_Trilhos/ClearingGround"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 614.0
+offset_bottom = 514.0
+color = Color(0.25, 0.21, 0.16, 1)
+
+[node name="ClearingTitle" type="Label" parent="Zone_2_Trilhos/ClearingGround"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 16.0
+offset_right = 610.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.85, 0.8, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "🚂 ZONA 2: CLAREIRA FERROVIÁRIA (ROTA DO CAFÉ)"
+horizontal_alignment = 1
+
+[node name="StationStart_Cafezal" type="ColorRect" parent="Zone_2_Trilhos"]
+offset_left = 30.0
+offset_top = 260.0
+offset_right = 110.0
+offset_bottom = 380.0
+color = Color(0.12, 0.35, 0.15, 1)
+
+[node name="LabelStart" type="Label" parent="Zone_2_Trilhos/StationStart_Cafezal"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 35.0
+offset_right = 75.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 10
+text = "🌱 Cafezal
+(Partida)"
+horizontal_alignment = 1
+
+[node name="StationEnd_Usina" type="ColorRect" parent="Zone_2_Trilhos"]
+offset_left = 510.0
+offset_top = 260.0
+offset_right = 590.0
+offset_bottom = 380.0
+color = Color(0.35, 0.18, 0.12, 1)
+
+[node name="LabelEnd" type="Label" parent="Zone_2_Trilhos/StationEnd_Usina"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 35.0
+offset_right = 75.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 10
+text = "🏭 Usina
+(Chegada)"
+horizontal_alignment = 1
+
+[node name="TrackDispensers" type="Node2D" parent="Zone_2_Trilhos"]
+
+[node name="DispenserHorizontal" parent="Zone_2_Trilhos/TrackDispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(180, 130)
+item_id = "trilho_horizontal"
+item_display_name = "Trilho Horizontal"
+is_locked = true
+
+[node name="DispenserCurvo" parent="Zone_2_Trilhos/TrackDispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(310, 130)
+item_id = "trilho_curvo"
+item_display_name = "Trilho Curvo"
+is_locked = true
+
+[node name="DispenserVertical" parent="Zone_2_Trilhos/TrackDispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(440, 130)
+item_id = "trilho_vertical"
+item_display_name = "Trilho Vertical"
+is_locked = true
+
+[node name="TrackSlots" type="Node2D" parent="Zone_2_Trilhos"]
+
+[node name="Slot1" parent="Zone_2_Trilhos/TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(170, 320)
+slot_id = "slot_1"
+slot_index = 0
+
+[node name="Slot2" parent="Zone_2_Trilhos/TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(260, 320)
+slot_id = "slot_2"
+slot_index = 1
+
+[node name="Slot3" parent="Zone_2_Trilhos/TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(350, 320)
+slot_id = "slot_3"
+slot_index = 2
+
+[node name="Slot4" parent="Zone_2_Trilhos/TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(440, 320)
+slot_id = "slot_4"
+slot_index = 3
+
+[node name="Zone_3_Maquinario" type="Node2D" parent="."]
+position = Vector2(2080, 160)
+
+[node name="MachineGround" type="ColorRect" parent="Zone_3_Maquinario"]
+offset_right = 540.0
+offset_bottom = 520.0
+color = Color(0.15, 0.18, 0.22, 1)
+
+[node name="MachineBorder" type="ColorRect" parent="Zone_3_Maquinario/MachineGround"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 534.0
+offset_bottom = 514.0
+color = Color(0.18, 0.22, 0.28, 1)
+
+[node name="MachineTitle" type="Label" parent="Zone_3_Maquinario/MachineGround"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 16.0
+offset_right = 530.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.95, 0.8, 0.35, 1)
+theme_override_font_sizes/font_size = 14
+text = "⚙️ ZONA 3: CASA DE MÁQUINAS (TRANSMISSÃO A VAPOR)"
+horizontal_alignment = 1
+
+[node name="PistonMachine" type="ColorRect" parent="Zone_3_Maquinario"]
+offset_left = 30.0
+offset_top = 260.0
+offset_right = 110.0
+offset_bottom = 380.0
+color = Color(0.35, 0.28, 0.22, 1)
+
+[node name="PistonLabel" type="Label" parent="Zone_3_Maquinario/PistonMachine"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 35.0
+offset_right = 75.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 10
+text = "🚂 Pistão
+(Motor)"
+horizontal_alignment = 1
+
+[node name="MillMachine" type="ColorRect" parent="Zone_3_Maquinario"]
+offset_left = 430.0
+offset_top = 260.0
+offset_right = 510.0
+offset_bottom = 380.0
+color = Color(0.25, 0.35, 0.28, 1)
+
+[node name="MillLabel" type="Label" parent="Zone_3_Maquinario/MillMachine"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 35.0
+offset_right = 75.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 10
+text = "⚙️ Moinho
+(Despolpador)"
+horizontal_alignment = 1
+
+[node name="GearDispensers" type="Node2D" parent="Zone_3_Maquinario"]
+
+[node name="DispenserPequena" parent="Zone_3_Maquinario/GearDispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(210, 130)
+item_id = "engrenagem_pequena"
+item_display_name = "Engrenagem Pequena"
+is_locked = true
+
+[node name="DispenserGrande" parent="Zone_3_Maquinario/GearDispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(350, 130)
+item_id = "engrenagem_grande"
+item_display_name = "Engrenagem Grande"
+is_locked = true
+
+[node name="GearSlots" type="Node2D" parent="Zone_3_Maquinario"]
+
+[node name="SlotMotor" parent="Zone_3_Maquinario/GearSlots" instance=ExtResource("4_slot")]
+position = Vector2(180, 320)
+slot_id = "slot_motor"
+slot_index = 0
+
+[node name="SlotIntermediario" parent="Zone_3_Maquinario/GearSlots" instance=ExtResource("4_slot")]
+position = Vector2(270, 320)
+slot_id = "slot_intermediario"
+slot_index = 1
+
+[node name="SlotMoinho" parent="Zone_3_Maquinario/GearSlots" instance=ExtResource("4_slot")]
+position = Vector2(360, 320)
+slot_id = "slot_moinho"
+slot_index = 2
+
+[node name="ExitTrigger" parent="Zone_3_Maquinario" instance=ExtResource("6_exit")]
+position = Vector2(470, 440)
+next_chapter_id = "cap_2"
+next_chapter_name = "Capítulo 2: Os Dirigíveis de Paris"
+is_active = false
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(320, 480)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 120.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 30
+
+[node name="Panel" type="PanelContainer" parent="HUD/Margin"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Margin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "☕ CAPÍTULO 1: AS ORIGENS DA MECÂNICA (FAZENDA ARINDEÚVA - 1890)"
+horizontal_alignment = 1
+
+[node name="ObjectiveLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 13
+text = "📖 Objetivo: Leia os fragmentos do diário histórico (0/2)"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Oficinas ferroviárias trancadas até assimilar os registros de Arindeúva."
+horizontal_alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 11
+text = "Caminhe com [WASD] até as mesas com documentos e aperte [E] para lê-los."
+horizontal_alignment = 1
+
+[node name="ReturnButton" type="Button" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 11
+text = "⬅ Sair da Memória e Voltar ao Hub"

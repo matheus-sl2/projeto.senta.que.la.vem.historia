@@ -29,6 +29,16 @@ func _ready() -> void:
 	_update_table_visuals()
 	_check_story_achievement()
 
+	if has_node("Relic_Cap1_Gear"):
+		if character_id == "santos_dumont":
+			if is_instance_valid(SaveManager) and SaveManager.is_chapter_completed("cap_1"):
+				$Relic_Cap1_Gear.visible = true
+			else:
+				$Relic_Cap1_Gear.visible = false
+		else:
+			$Relic_Cap1_Gear.visible = false
+
+
 
 ## Configura o gatilho da memória com o ID e o nome do personagem
 func _setup_memory_trigger() -> void:
@@ -83,3 +93,12 @@ func _check_story_achievement() -> void:
 
 		achievement_miniature.visible = is_completed
 		print("[ExhibitionTable] Mesa de '%s' -> Troféu visível: %s" % [character_id, is_completed])
+
+	if has_node("Relic_Cap1_Gear"):
+		if character_id == "santos_dumont":
+			var is_cap1_done: bool = false
+			if is_instance_valid(SaveManager) and SaveManager.has_method("is_chapter_completed"):
+				is_cap1_done = SaveManager.is_chapter_completed("cap_1")
+			$Relic_Cap1_Gear.visible = is_cap1_done
+		else:
+			$Relic_Cap1_Gear.visible = false

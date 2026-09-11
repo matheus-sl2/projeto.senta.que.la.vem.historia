@@ -82,3 +82,47 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 9
 text = "14-bis (1906)"
 horizontal_alignment = 1
+
+[node name="Relic_Cap1_Gear" type="ColorRect" parent="."]
+visible = false
+offset_left = -4.0
+offset_top = -12.0
+offset_right = 10.0
+offset_bottom = 2.0
+color = Color(0.85, 0.58, 0.22, 1)
+
+[node name="TeethH" type="ColorRect" parent="Relic_Cap1_Gear"]
+layout_mode = 0
+offset_left = -3.0
+offset_top = 4.0
+offset_right = 17.0
+offset_bottom = 10.0
+color = Color(0.92, 0.65, 0.28, 1)
+
+[node name="TeethV" type="ColorRect" parent="Relic_Cap1_Gear"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = -3.0
+offset_right = 10.0
+offset_bottom = 17.0
+color = Color(0.92, 0.65, 0.28, 1)
+
+[node name="GearCore" type="ColorRect" parent="Relic_Cap1_Gear"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 10.0
+offset_bottom = 10.0
+color = Color(0.25, 0.18, 0.12, 1)
+
+[node name="GearLabel" type="Label" parent="Relic_Cap1_Gear"]
+layout_mode = 0
+offset_left = -32.0
+offset_top = -18.0
+offset_right = 46.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(0.95, 0.78, 0.35, 1)
+theme_override_font_sizes/font_size = 9
+text = "⚙️ Arindeúva"
+horizontal_alignment = 1
+

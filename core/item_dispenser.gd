@@ -21,6 +21,9 @@ signal item_returned(item_id: String, player: Node2D)
 ## Suporte fallback à tecla física E
 @export var accept_e_key: bool = true
 
+## Define se o dispensador está trancado por objetivos narrativos anteriores
+@export var is_locked: bool = false
+
 @export_group("Interface e Prompt")
 @export var prompt_node: CanvasItem
 
@@ -37,8 +40,17 @@ func _ready() -> void:
 	_update_prompt_visibility(false)
 
 
+## Ativa ou bloqueia a interação com este dispenser
+func set_locked(locked: bool) -> void:
+	is_locked = locked
+	if is_locked:
+		_update_prompt_visibility(false)
+	elif _player_in_range != null:
+		_update_prompt_visibility(true)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _player_in_range == null:
+	if is_locked or _player_in_range == null:
 		return
 
 	var is_interact_pressed: bool = false

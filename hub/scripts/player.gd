@@ -19,13 +19,51 @@ extends CharacterBody2D
 ## Última direção em que o jogador estava se movendo (útil para futuras animações de idle)
 var facing_direction: Vector2 = Vector2.DOWN
 
+@export_group("Câmera")
+## Fator de zoom da câmera acoplada (Vector2(2.0, 2.0) recomendado para pixel art)
+@export var camera_zoom: Vector2 = Vector2(2.0, 2.0)
+## Ativa a interpolação suave do movimento da câmera
+@export var camera_smoothing_enabled: bool = true
+## Velocidade de interpolação da câmera (valores entre 4.0 e 8.0 são ideais)
+@export var camera_smoothing_speed: float = 6.0
+## Habilita margens de arrasto da câmera (drag margins)
+@export var camera_drag_horizontal_enabled: bool = true
+@export var camera_drag_vertical_enabled: bool = true
+
 @onready var held_item_visual: CanvasItem = get_node_or_null("HeldItemVisual")
 @onready var held_item_label: Label = get_node_or_null("HeldItemVisual/ItemLabel")
+@onready var camera: Camera2D = get_node_or_null("Camera2D")
 
 
 func _ready() -> void:
 	_setup_default_input_map()
 	_update_held_item_visual()
+	_setup_camera()
+
+
+## Configura os parâmetros da câmera acoplada ao historiador
+func _setup_camera() -> void:
+	if camera == null:
+		camera = get_node_or_null("Camera2D") as Camera2D
+
+	if camera != null:
+		camera.zoom = camera_zoom
+		camera.position_smoothing_enabled = camera_smoothing_enabled
+		camera.position_smoothing_speed = camera_smoothing_speed
+		camera.drag_horizontal_enabled = camera_drag_horizontal_enabled
+		camera.drag_vertical_enabled = camera_drag_vertical_enabled
+
+
+## Permite às cenas configurarem dinamicamente os limites visuais da câmera
+func set_camera_limits(left: int, top: int, right: int, bottom: int) -> void:
+	if camera == null:
+		camera = get_node_or_null("Camera2D") as Camera2D
+	if camera != null:
+		camera.limit_left = left
+		camera.limit_top = top
+		camera.limit_right = right
+		camera.limit_bottom = bottom
+
 
 
 func _physics_process(_delta: float) -> void:

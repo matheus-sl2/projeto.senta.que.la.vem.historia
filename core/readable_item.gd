@@ -5,9 +5,18 @@ extends Area2D
 ## Objeto interativo de leitura com suporte a retrato dinâmico de personagem.
 ## Pausa o jogador e apresenta o diálogo através do DialogueManager.
 
+signal document_read(item: ReadableItem)
+
 @export_group("Conteúdo Histórico")
 ## Nome do locutor / título (ex: "Alberto Santos Dumont", "Diário da Fazenda")
 @export var speaker_name: String = "Alberto Santos Dumont"
+
+## Suporte a cenas que utilizam a propriedade 'title'
+@export var title: String = "":
+	set(value):
+		title = value
+		if not value.is_empty() and (speaker_name == "Alberto Santos Dumont" or speaker_name.is_empty()):
+			speaker_name = value
 
 ## Texto contextual, reflexão ou dica histórica a ser lida
 @export_multiline var historical_text: String = "Este documento traz anotações históricas da época..."
@@ -22,10 +31,17 @@ extends Area2D
 ## Flag interna indicando se o jogador está próximo ao objeto
 var is_player_near: bool = false
 
+## Indica se o documento já foi aberto/lido pelo jogador
+var is_read: bool = false
+
+
 
 func _ready() -> void:
 	collision_layer = 4
 	collision_mask = 2
+
+	if not title.is_empty() and speaker_name == "Alberto Santos Dumont":
+		speaker_name = title
 
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -45,21 +61,12 @@ func _process(_delta: float) -> void:
 	if not is_player_near:
 		return
 
-	# Não exibe prompt nem aceita input se um diálogo já estiver ativo
+	# Apenas atualiza a visibilidade do indicador visual
 	var dm := _get_dialogue_manager()
-	if dm != null and dm.is_active:
+	if dm != null and dm.is_busy():
 		_update_prompt(false)
-		return
 	else:
 		_update_prompt(true)
-
-	var is_interact_pressed: bool = false
-	if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_accept"):
-		is_interact_pressed = true
-
-	if is_interact_pressed:
-		get_viewport().set_input_as_handled()
-		_open_document()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -67,7 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var dm := _get_dialogue_manager()
-	if dm != null and dm.is_active:
+	if dm != null and dm.is_busy():
 		return
 
 	var is_interact_pressed: bool = false
@@ -75,8 +82,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		is_interact_pressed = true
 	elif event is InputEventKey:
 		var key_ev := event as InputEventKey
-		if key_ev.pressed and not key_ev.echo and key_ev.physical_keycode in [KEY_E, KEY_ENTER]:
-			is_interact_pressed = true
+		if key_ev.pressed and not key_ev.echo:
+			var key: Key = key_ev.physical_keycode if key_ev.physical_keycode != KEY_NONE else key_ev.keycode
+			if key in [KEY_E, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+				is_interact_pressed = true
 
 	if is_interact_pressed:
 		get_viewport().set_input_as_handled()
@@ -90,12 +99,18 @@ func _open_document() -> void:
 		push_warning("[ReadableItem] DialogueManager Autoload não encontrado!")
 		return
 
-	# Garante que não é possível abrir múltiplos diálogos simultaneamente
-	if dm.is_active:
+	# Garante que não é possível abrir se o diálogo estiver ativo ou em resfriamento
+	if dm.is_busy():
 		return
 
 	_update_prompt(false)
-	dm.show_text(historical_text, speaker_portrait, speaker_name)
+	var final_speaker := speaker_name
+	if final_speaker == "Alberto Santos Dumont" and not title.is_empty():
+		final_speaker = title
+
+	is_read = true
+	document_read.emit(self)
+	dm.show_text(historical_text, speaker_portrait, final_speaker)
 
 
 func _on_body_entered(body: Node2D) -> void:

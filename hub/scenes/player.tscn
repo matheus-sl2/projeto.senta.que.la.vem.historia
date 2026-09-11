@@ -38,7 +38,11 @@ position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_player")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(2, 2)
 position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
 
 [node name="HeldItemVisual" type="Node2D" parent="."]
 visible = false
