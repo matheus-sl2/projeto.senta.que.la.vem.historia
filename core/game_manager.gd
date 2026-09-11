@@ -15,17 +15,28 @@ enum GameState {
 var current_state: GameState = GameState.INITIALIZING
 var active_memory_id: String = ""
 
+## Sinal direto de solicitação de memória
+@warning_ignore("unused_signal")
+signal memory_requested(memory_id: String)
+
 ## Caminho padrão da cena do Hub (biblioteca/salão central)
 const HUB_SCENE_PATH: String = "res://hub/scenes/hub_main.tscn"
 
-## Mapeamento de cenas de entrada de cada memória/DLC
-## Novos módulos podem ser adicionados aqui ou registrados dinamicamente
+## Mapeamento de cenas de entrada de cada memória/DLC e capítulos
 var memory_registry: Dictionary = {
-	"modulo_dumont": "res://memories/modulo_dumont/scenes/dumont_entry.tscn"
+	"modulo_dumont": "res://memories/modulo_dumont/scenes/dumont_entry.tscn",
+	"cap_1": "res://memories/modulo_dumont/scenes/puzzle_trilhos.tscn",
+	"cap_1_trilhos": "res://memories/modulo_dumont/scenes/puzzle_trilhos.tscn",
+	"cap_1_engrenagens": "res://memories/modulo_dumont/scenes/puzzle_engrenagens.tscn",
+	"cap_2": "res://memories/modulo_dumont/scenes/dumont_entry.tscn",
+	"cap_3": "res://memories/modulo_dumont/scenes/engineering_puzzle.tscn",
+	"cap_4": "res://memories/modulo_dumont/scenes/dumont_entry.tscn",
+	"cap_5": "res://memories/modulo_dumont/scenes/dumont_entry.tscn"
 }
 
 
 func _ready() -> void:
+	memory_requested.connect(_on_memory_requested)
 	_connect_signals()
 
 

@@ -1,44 +1,20 @@
 class_name SaveManagerNode
 extends Node
 
-## SaveManager (Autoload)
-## Gerencia a persistência de dados em formato JSON em user://save_game.json.
-## Mantém estrita separação entre o estado do Hub e o progresso individual de cada Memória (DLC).
+## SaveManager (Autoload / Singleton)
+## Gerencia a persistência de dados em formato JSON no caminho user://save_data.json.
+## Controla o desbloqueio e a conclusão de capítulos históricos.
 
-const SAVE_FILE_PATH: String = "user://save_game.json"
+const SAVE_FILE_PATH: String = "user://save_data.json"
 
-## Dicionário em memória com o estado completo do jogo
-var data: Dictionary = {}
-
-## Estrutura padrão inicial (usada para novos jogos ou reset)
-const DEFAULT_SAVE_STRUCTURE: Dictionary = {
-	"meta": {
-		"version": "1.0.0",
-		"timestamp": 0,
-		"game_name": "Senta que lá vem História"
-	},
-	"hub": {
-		"player_position": { "x": 0.0, "y": 0.0 },
-		"unlocked_artifacts": [], # IDs de objetos/troféus exibidos no salão da biblioteca
-		"read_books": [],
-		"flags": {}
-	},
-	"memories": {
-		"modulo_dumont": {
-			"unlocked": true,
-			"completed": false,
-			"current_phase": "infancia_cabangu",
-			"solved_puzzles": [],
-			"collected_documents": [],
-			"custom_state": {}
-		}
-	},
-	"settings": {
-		"master_volume": 1.0,
-		"music_volume": 0.8,
-		"sfx_volume": 0.8
-	}
+## Estrutura padrão inicial com todos os capítulos desbloqueados para o protótipo
+const DEFAULT_SAVE_DATA: Dictionary = {
+	"unlocked_chapters": ["cap_1", "cap_2", "cap_3", "cap_4", "cap_5"],
+	"completed_chapters": []
 }
+
+## Dicionário em memória com o estado atual do save
+var data: Dictionary = {}
 
 
 func _ready() -> void:
@@ -49,60 +25,12 @@ func _ready() -> void:
 # OPERAÇÕES DE DISCO (PERSISTÊNCIA JSON)
 # ------------------------------------------------------------------------------
 
-## Carrega os dados do arquivo JSON local. Se não existir, gera a estrutura default.
-func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_FILE_PATH):
-		print("[SaveManager] Arquivo de save não encontrado. Inicializando novo save padrão.")
-		data = DEFAULT_SAVE_STRUCTURE.duplicate(true)
-		save_game()
-		return true
-
-	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
-	if file == null:
-		var err := FileAccess.get_open_error()
-		var msg := "[SaveManager] Erro ao abrir arquivo de save para leitura: %d" % err
-		push_error(msg)
-		if has_node("/root/EventBus"):
-			get_node("/root/EventBus").save_error.emit(msg)
-		return false
-
-	var json_text := file.get_as_text()
-	file.close()
-
-	var json := JSON.new()
-	var error := json.parse(json_text)
-	if error != OK:
-		var msg := "[SaveManager] Erro ao processar JSON (Linha %d): %s" % [json.get_error_line(), json.get_error_message()]
-		push_error(msg)
-		if has_node("/root/EventBus"):
-			get_node("/root/EventBus").save_error.emit(msg)
-		return false
-
-	if not (json.data is Dictionary):
-		push_error("[SaveManager] Formato inválido de save (esperado Dicionário raiz).")
-		return false
-
-	# Mescla com os padrões para garantir compatibilidade retroativa com novos módulos
-	data = _merge_dictionaries(DEFAULT_SAVE_STRUCTURE.duplicate(true), json.data)
-	print("[SaveManager] Save carregado com sucesso.")
-
-	if has_node("/root/EventBus"):
-		get_node("/root/EventBus").game_loaded.emit()
-
-	return true
-
-
-## Serializa o dicionário de dados em JSON formatado e grava em disco.
+## Salva os dados em user://save_data.json utilizando JSON.stringify
 func save_game() -> bool:
-	data["meta"]["timestamp"] = Time.get_unix_time_from_system()
-
 	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
 	if file == null:
 		var err := FileAccess.get_open_error()
-		var msg := "[SaveManager] Falha ao abrir save para escrita: %d" % err
-		push_error(msg)
-		if has_node("/root/EventBus"):
-			get_node("/root/EventBus").save_error.emit(msg)
+		push_error("[SaveManager] Falha ao abrir arquivo para escrita: %d" % err)
 		return false
 
 	var json_string := JSON.stringify(data, "\t")
@@ -116,112 +44,113 @@ func save_game() -> bool:
 	return true
 
 
-## Reinicia todos os dados para o padrão de fábrica
-func reset_save() -> void:
-	data = DEFAULT_SAVE_STRUCTURE.duplicate(true)
-	save_game()
+## Lê o arquivo usando JSON.parse_string, ou inicializa os dados padrão se não existir
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_FILE_PATH):
+		print("[SaveManager] Arquivo de save não encontrado. Inicializando novo save padrão.")
+		data = DEFAULT_SAVE_DATA.duplicate(true)
+		save_game()
+		return true
 
+	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
+	if file == null:
+		var err := FileAccess.get_open_error()
+		push_error("[SaveManager] Falha ao abrir arquivo para leitura: %d" % err)
+		data = DEFAULT_SAVE_DATA.duplicate(true)
+		return false
 
-# ------------------------------------------------------------------------------
-# ACESSORES MODULARES - ESTADO DO HUB
-# ------------------------------------------------------------------------------
+	var content := file.get_as_text()
+	file.close()
 
-func get_hub_data() -> Dictionary:
-	return data.get("hub", {})
-
-
-func set_hub_player_position(pos: Vector2) -> void:
-	if not data.has("hub"):
-		data["hub"] = {}
-	data["hub"]["player_position"] = { "x": pos.x, "y": pos.y }
-
-
-func get_hub_player_position() -> Vector2:
-	var pos_dict: Dictionary = data.get("hub", {}).get("player_position", { "x": 0.0, "y": 0.0 })
-	return Vector2(pos_dict.get("x", 0.0), pos_dict.get("y", 0.0))
-
-
-func unlock_hub_artifact(artifact_id: String) -> void:
-	var artifacts: Array = data.get("hub", {}).get("unlocked_artifacts", [])
-	if not artifacts.has(artifact_id):
-		artifacts.append(artifact_id)
-		data["hub"]["unlocked_artifacts"] = artifacts
+	var parsed: Variant = JSON.parse_string(content)
+	if parsed is Dictionary:
+		data = parsed
+		# Garante que as chaves obrigatórias estejam presentes
+		if not data.has("unlocked_chapters"):
+			data["unlocked_chapters"] = DEFAULT_SAVE_DATA["unlocked_chapters"].duplicate()
+		if not data.has("completed_chapters"):
+			data["completed_chapters"] = []
+		print("[SaveManager] Save carregado com sucesso.")
+	else:
+		push_warning("[SaveManager] Conteúdo do JSON inválido. Restaurando padrão inicial.")
+		data = DEFAULT_SAVE_DATA.duplicate(true)
 		save_game()
 
+	if has_node("/root/EventBus"):
+		get_node("/root/EventBus").game_loaded.emit()
+
+	return true
+
 
 # ------------------------------------------------------------------------------
-# ACESSORES MODULARES - ESTADO DE MEMÓRIAS (DLCs)
+# FUNÇÕES UTILITÁRIAS DE CAPÍTULOS
 # ------------------------------------------------------------------------------
 
-## Retorna os dados da memória informada. Se não existir no save, inicializa um registro limpo.
+## Verifica se determinado capítulo está desbloqueado
+func is_chapter_unlocked(cap_id: String) -> bool:
+	var unlocked: Array = data.get("unlocked_chapters", [])
+	return unlocked.has(cap_id)
+
+
+## Verifica se determinado capítulo está concluído
+func is_chapter_completed(cap_id: String) -> bool:
+	var completed: Array = data.get("completed_chapters", [])
+	return completed.has(cap_id)
+
+
+## Verifica se a história completa de um personagem específico foi concluída
+func is_story_completed(character_id: String) -> bool:
+	if character_id in ["santos_dumont", "modulo_dumont"]:
+		return is_chapter_completed("cap_3") or is_chapter_completed("cap_5") or is_chapter_completed("santos_dumont")
+	var completed: Array = data.get("completed_chapters", [])
+	return completed.has(character_id) or completed.has(character_id + "_completed")
+
+
+## Marca um capítulo como concluído e persiste a alteração imediatamente no JSON
+func mark_chapter_completed(cap_id: String) -> void:
+	var completed: Array = data.get("completed_chapters", [])
+	if not completed.has(cap_id):
+		completed.append(cap_id)
+		data["completed_chapters"] = completed
+		save_game()
+		print("[SaveManager] Capítulo marcado como concluído: ", cap_id)
+
+
+## Desbloqueia um novo capítulo caso ainda não esteja na lista e persiste no JSON
+func unlock_chapter(cap_id: String) -> void:
+	var unlocked: Array = data.get("unlocked_chapters", [])
+	if not unlocked.has(cap_id):
+		unlocked.append(cap_id)
+		data["unlocked_chapters"] = unlocked
+		save_game()
+		print("[SaveManager] Novo capítulo desbloqueado: ", cap_id)
+
+
+# ------------------------------------------------------------------------------
+# COMPATIBILIDADE RETROATIVA (HELPERS PARA O RESTANTE DO CORE)
+# ------------------------------------------------------------------------------
+
 func get_memory_data(memory_id: String) -> Dictionary:
 	if not data.has("memories"):
 		data["memories"] = {}
-
 	if not data["memories"].has(memory_id):
 		data["memories"][memory_id] = {
-			"unlocked": true,
-			"completed": false,
-			"current_phase": "start",
-			"solved_puzzles": [],
-			"collected_documents": [],
-			"custom_state": {}
+			"puzzles_solved": [],
+			"completed": false
 		}
-
 	return data["memories"][memory_id]
 
 
-## Atualiza campos genéricos da memória sem acoplamento de código
-func update_memory_data(memory_id: String, key: String, value: Variant) -> void:
-	var mem_data := get_memory_data(memory_id)
-	mem_data[key] = value
-	data["memories"][memory_id] = mem_data
-
-
-## Registra um puzzle resolvido em uma memória específica
 func mark_puzzle_solved(memory_id: String, puzzle_id: String) -> void:
 	var mem_data := get_memory_data(memory_id)
-	var solved: Array = mem_data.get("solved_puzzles", [])
+	var solved: Array = mem_data.get("puzzles_solved", [])
 	if not solved.has(puzzle_id):
 		solved.append(puzzle_id)
-		mem_data["solved_puzzles"] = solved
-		data["memories"][memory_id] = mem_data
+		mem_data["puzzles_solved"] = solved
 		save_game()
 
 
-## Registra documento histórico coletado
-func mark_document_collected(memory_id: String, doc_id: String) -> void:
-	var mem_data := get_memory_data(memory_id)
-	var docs: Array = mem_data.get("collected_documents", [])
-	if not docs.has(doc_id):
-		docs.append(doc_id)
-		mem_data["collected_documents"] = docs
-		data["memories"][memory_id] = mem_data
-		save_game()
-
-
-## Marca a memória como concluída e desbloqueia o artefato correspondente na biblioteca (Hub)
-func complete_memory(memory_id: String, unlocked_artifact_id: String = "") -> void:
+func complete_memory(memory_id: String, _artifact_id: String = "") -> void:
 	var mem_data := get_memory_data(memory_id)
 	mem_data["completed"] = true
-	data["memories"][memory_id] = mem_data
-
-	if not unlocked_artifact_id.is_empty():
-		unlock_hub_artifact(unlocked_artifact_id)
-
-	save_game()
-
-
-# ------------------------------------------------------------------------------
-# UTILITÁRIOS INTERNOS
-# ------------------------------------------------------------------------------
-
-## Mesclagem recursiva de dicionários para preservar chaves novas sem perder dados salvos do usuário
-func _merge_dictionaries(base: Dictionary, patch: Dictionary) -> Dictionary:
-	var result := base.duplicate(true)
-	for key in patch:
-		if result.has(key) and (result[key] is Dictionary) and (patch[key] is Dictionary):
-			result[key] = _merge_dictionaries(result[key], patch[key])
-		else:
-			result[key] = patch[key]
-	return result
+	mark_chapter_completed(memory_id)

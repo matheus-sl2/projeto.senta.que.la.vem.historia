@@ -12,12 +12,20 @@ extends CharacterBody2D
 ## Permite travar a movimentação durante diálogos ou transições
 @export var can_move: bool = true
 
+@export_group("Inventário / Item")
+## Item atualmente carregado pelo historiador
+@export var held_item: String = ""
+
 ## Última direção em que o jogador estava se movendo (útil para futuras animações de idle)
 var facing_direction: Vector2 = Vector2.DOWN
+
+@onready var held_item_visual: CanvasItem = get_node_or_null("HeldItemVisual")
+@onready var held_item_label: Label = get_node_or_null("HeldItemVisual/ItemLabel")
 
 
 func _ready() -> void:
 	_setup_default_input_map()
+	_update_held_item_visual()
 
 
 func _physics_process(_delta: float) -> void:
@@ -98,3 +106,39 @@ func set_movement_enabled(enabled: bool) -> void:
 	can_move = enabled
 	if not enabled:
 		velocity = Vector2.ZERO
+
+
+# ------------------------------------------------------------------------------
+# MANIPULAÇÃO DE ITENS (SISTEMA PEGAR E SOLTAR)
+# ------------------------------------------------------------------------------
+
+## Define o item carregado pelo jogador e atualiza o visual
+func set_held_item(item_id: String) -> void:
+	held_item = item_id
+	_update_held_item_visual()
+
+
+## Libera o item das mãos do jogador e retorna o ID anterior
+func clear_held_item() -> String:
+	var prev := held_item
+	held_item = ""
+	_update_held_item_visual()
+	return prev
+
+
+## Verifica se o jogador está segurando algum item
+func has_item() -> bool:
+	return not held_item.is_empty()
+
+
+## Atualiza o indicador visual flutuante acima da cabeça do personagem
+func _update_held_item_visual() -> void:
+	if held_item_visual == null:
+		held_item_visual = get_node_or_null("HeldItemVisual")
+	if held_item_label == null:
+		held_item_label = get_node_or_null("HeldItemVisual/ItemLabel")
+
+	if held_item_visual != null:
+		held_item_visual.visible = has_item()
+		if held_item_label != null:
+			held_item_label.text = held_item.capitalize().replace("_", " ")

@@ -2,14 +2,17 @@ class_name MemoryTrigger
 extends Area2D
 
 ## MemoryTrigger (Objeto Interativo de Memória/Livro)
-## Detecta a aproximação do Player e dispara a transição para a Memória correspondente.
-## Desacoplado: comunica-se exclusivamente através do EventBus global.
+## Detecta a aproximação do Player e abre a interface de seleção de capítulos.
+
+@export_group("Interface de Capítulos")
+## Referência opcional à UI de Seleção de Capítulos (se vazia, busca pelo grupo 'chapter_ui')
+@export var chapter_ui: CanvasLayer
 
 @export_group("Configuração da Memória")
-## Identificador da memória cadastrada no GameManager (ex: "modulo_dumont")
+## Identificador de fallback da memória
 @export var memory_id: String = "modulo_dumont"
 
-## Ação de input para interação (padrão Godot ou customizada)
+## Ação de input para interação
 @export var action_name: String = "ui_accept"
 
 ## Se true, também escuta a tecla física 'E' diretamente como fallback amigável
@@ -22,8 +25,11 @@ extends Area2D
 ## Mensagem padrão a ser exibida no prompt
 @export_multiline var prompt_text: String = "Pressione [E] ou [Enter] para abrir as memórias de Santos Dumont"
 
+## Se verdadeiro, indica que o conteúdo ainda está em desenvolvimento
+@export var is_coming_soon: bool = false
+@export var coming_soon_text: String = "Novas histórias estão chegando..."
+
 var _player_in_range: bool = false
-var _is_triggered: bool = false
 
 
 func _ready() -> void:
@@ -34,7 +40,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _player_in_range or _is_triggered:
+	if not _player_in_range or _is_menu_open():
 		return
 
 	var is_interact_pressed: bool = false
@@ -52,31 +58,70 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if is_interact_pressed:
 		get_viewport().set_input_as_handled()
-		_trigger_memory()
+		_open_chapter_menu()
 
 
-func _trigger_memory() -> void:
-	if _is_triggered:
+func _open_chapter_menu() -> void:
+	if is_coming_soon:
+		_show_feedback(coming_soon_text, Color(1.0, 0.88, 0.4))
 		return
 
-	_is_triggered = true
-	print("[MemoryTrigger] Livro ativado! Solicitando memória: ", memory_id)
-
-	# Esconde o prompt imediatamente para feedback visual
+	print("[MemoryTrigger] Abrindo seleção de capítulos...")
 	_update_prompt_visibility(false)
 
-	# Dispara o evento de forma 100% desacoplada via EventBus
-	if has_node("/root/EventBus"):
-		get_node("/root/EventBus").memory_requested.emit(memory_id)
+	var ui := _get_chapter_ui()
+	if ui != null and ui.has_method("open_menu"):
+		ui.open_menu()
 	else:
-		push_error("[MemoryTrigger] EventBus não encontrado em /root/EventBus!")
-		_is_triggered = false
+		push_warning("[MemoryTrigger] chapter_ui não encontrado! Emitindo transição direta como fallback.")
+		if has_node("/root/EventBus"):
+			get_node("/root/EventBus").memory_requested.emit(memory_id)
+
+
+func _show_feedback(message: String, color: Color = Color(1.0, 0.88, 0.4)) -> void:
+	var label := _get_prompt_label()
+	if label != null:
+		label.text = message
+		label.visible = true
+		label.modulate = Color(1.6, 1.6, 1.6)
+		var tween := create_tween()
+		tween.tween_property(label, "modulate", color, 0.2)
+
+
+func _get_prompt_label() -> Label:
+	if prompt_node != null and is_instance_valid(prompt_node) and prompt_node is Label:
+		return prompt_node as Label
+	var fallback := get_node_or_null("PromptUI") as Label
+	return fallback
+
+
+func _get_chapter_ui() -> CanvasLayer:
+	if chapter_ui != null and is_instance_valid(chapter_ui):
+		return chapter_ui
+
+	# Busca pelo grupo global 'chapter_ui'
+	var found := get_tree().get_first_node_in_group("chapter_ui")
+	if found is CanvasLayer:
+		return found as CanvasLayer
+
+	# Busca nó irmão ou na raiz da cena atual
+	var scene_ui := get_tree().current_scene.get_node_or_null("ChapterSelectionUI") as CanvasLayer
+	if scene_ui != null:
+		return scene_ui
+
+	return null
+
+
+func _is_menu_open() -> bool:
+	var ui := _get_chapter_ui()
+	return ui != null and ui.visible
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D or body.name == "Player" or body.is_in_group("player"):
 		_player_in_range = true
-		_update_prompt_visibility(true)
+		if not _is_menu_open():
+			_update_prompt_visibility(true)
 
 
 func _on_body_exited(body: Node2D) -> void:
@@ -86,14 +131,15 @@ func _on_body_exited(body: Node2D) -> void:
 
 
 func _update_prompt_visibility(show_prompt: bool) -> void:
-	if prompt_node != null and is_instance_valid(prompt_node):
+	var label := _get_prompt_label()
+	if label != null:
+		label.visible = show_prompt
+		if show_prompt:
+			if is_coming_soon:
+				label.text = coming_soon_text
+				label.modulate = Color(1.0, 0.88, 0.4)
+			else:
+				label.text = prompt_text
+				label.modulate = Color(1.0, 1.0, 1.0)
+	elif prompt_node != null and is_instance_valid(prompt_node):
 		prompt_node.visible = show_prompt
-		if show_prompt and prompt_node is Label and not prompt_text.is_empty():
-			(prompt_node as Label).text = prompt_text
-	else:
-		# Se prompt_node não foi explicitamente atribuído, busca nó filho com nome PromptUI ou Label
-		var fallback_prompt := get_node_or_null("PromptUI") as CanvasItem
-		if fallback_prompt != null:
-			fallback_prompt.visible = show_prompt
-			if show_prompt and fallback_prompt is Label and not prompt_text.is_empty():
-				(fallback_prompt as Label).text = prompt_text

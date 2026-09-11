@@ -1,0 +1,158 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://memories/modulo_dumont/scripts/coffee_route_manager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://hub/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://core/item_dispenser.tscn" id="3_dispenser"]
+[ext_resource type="PackedScene" path="res://core/item_slot.tscn" id="4_slot"]
+[ext_resource type="PackedScene" path="res://core/readable_item.tscn" id="5_doc"]
+
+[node name="PuzzleTrilhos" type="Node2D"]
+script = ExtResource("1_manager")
+
+[node name="Ground" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.18, 0.22, 0.16, 1)
+
+[node name="DirtPath" type="ColorRect" parent="Ground"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 280.0
+offset_right = 1092.0
+offset_bottom = 400.0
+color = Color(0.28, 0.22, 0.14, 1)
+
+[node name="DepotArea" type="ColorRect" parent="Ground"]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 110.0
+offset_right = 900.0
+offset_bottom = 230.0
+color = Color(0.24, 0.18, 0.12, 1)
+
+[node name="PointA_Cafezal" type="ColorRect" parent="."]
+offset_left = 60.0
+offset_top = 260.0
+offset_right = 180.0
+offset_bottom = 420.0
+color = Color(0.12, 0.35, 0.15, 1)
+
+[node name="Label" type="Label" parent="PointA_Cafezal"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 50.0
+offset_right = 115.0
+offset_bottom = 110.0
+text = "🌱 Cafezal
+(Partida)"
+horizontal_alignment = 1
+
+[node name="HistoricalDocument" parent="." instance=ExtResource("5_doc")]
+position = Vector2(120, 210)
+title = "📜 Diário da Fazenda Arindeúva (1890)"
+historical_text = "Registro da Fazenda Arindeúva:
+
+'A vasta produção de café exige um transporte veloz até as máquinas de despolpamento a vapor. Os 96 quilômetros de trilhos desta fazenda foram a maior inspiração mecânica do jovem Alberto Santos Dumont, que desde menino observava o movimento contínuo das locomotivas Baldwin e aprendia a superioridade dos circuitos circulares.'"
+
+[node name="PointB_Usina" type="ColorRect" parent="."]
+offset_left = 972.0
+offset_top = 260.0
+offset_right = 1092.0
+offset_bottom = 420.0
+color = Color(0.35, 0.18, 0.12, 1)
+
+[node name="Label" type="Label" parent="PointB_Usina"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 50.0
+offset_right = 115.0
+offset_bottom = 110.0
+text = "🏭 Usina
+(Chegada)"
+horizontal_alignment = 1
+
+[node name="TrackSlots" type="Node2D" parent="."]
+
+[node name="Slot1" parent="TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(280, 340)
+slot_id = "slot_1"
+slot_index = 0
+
+[node name="Slot2" parent="TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(440, 340)
+slot_id = "slot_2"
+slot_index = 1
+
+[node name="Slot3" parent="TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(600, 340)
+slot_id = "slot_3"
+slot_index = 2
+
+[node name="Slot4" parent="TrackSlots" groups=["puzzle_slots"] instance=ExtResource("4_slot")]
+position = Vector2(760, 340)
+slot_id = "slot_4"
+slot_index = 3
+
+[node name="Dispensers" type="Node2D" parent="."]
+
+[node name="DispenserHorizontal" parent="Dispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(360, 170)
+item_id = "trilho_horizontal"
+item_display_name = "Trilho Horizontal"
+
+[node name="DispenserCurvo" parent="Dispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(560, 170)
+item_id = "trilho_curvo"
+item_display_name = "Trilho Curvo"
+
+[node name="DispenserVertical" parent="Dispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(760, 170)
+item_id = "trilho_vertical"
+item_display_name = "Trilho Vertical"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(560, 480)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 110.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
+
+[node name="Panel" type="PanelContainer" parent="HUD/Margin"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Margin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "☕ CAPÍTULO 1: A ROTA DO CAFÉ (FAZENDA ARINDEÚVA)"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+text = "Trilhos posicionados: 0/4 (Corretos: 0/4)"
+horizontal_alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
+text = "Vá até os caixotes ao norte com [WASD], aperte [E] para pegar o trilho e encaixe-o no chão."
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="HUD/Margin/Panel/VBox"]
+visible = false
+layout_mode = 2
+text = "➡ Avançar para o Próximo Puzzle: Maquinismo e Engrenagens"
+
+[node name="ReturnButton" type="Button" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+text = "⬅ Sair da Memória e Voltar ao Hub"

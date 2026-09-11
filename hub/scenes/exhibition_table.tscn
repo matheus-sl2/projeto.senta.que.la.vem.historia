@@ -1,0 +1,84 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://hub/scripts/exhibition_table.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://hub/scenes/memory_trigger.tscn" id="2_trigger"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
+size = Vector2(104, 44)
+
+[node name="ExhibitionTable" type="StaticBody2D" node_paths=PackedStringArray("memory_trigger", "achievement_miniature", "table_label")]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_script")
+character_id = "santos_dumont"
+character_display_name = "Santos Dumont"
+memory_trigger = NodePath("MemoryTrigger")
+achievement_miniature = NodePath("AchievementMiniature")
+table_label = NodePath("TableLabel")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_table")
+
+[node name="TableVisual" type="Node2D" parent="."]
+
+[node name="Legs" type="ColorRect" parent="TableVisual"]
+offset_left = -48.0
+offset_top = -20.0
+offset_right = 48.0
+offset_bottom = 20.0
+color = Color(0.24, 0.16, 0.1, 1)
+
+[node name="Surface" type="ColorRect" parent="TableVisual"]
+offset_left = -52.0
+offset_top = -22.0
+offset_right = 52.0
+offset_bottom = 18.0
+color = Color(0.38, 0.26, 0.16, 1)
+
+[node name="SurfaceBorder" type="ColorRect" parent="TableVisual/Surface"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 102.0
+offset_bottom = 38.0
+color = Color(0.48, 0.33, 0.22, 1)
+
+[node name="TableLabel" type="Label" parent="."]
+offset_left = -100.0
+offset_top = 24.0
+offset_right = 100.0
+offset_bottom = 47.0
+theme_override_font_sizes/font_size = 12
+text = "🏛️ Santos Dumont"
+horizontal_alignment = 1
+
+[node name="MemoryTrigger" parent="." instance=ExtResource("2_trigger")]
+position = Vector2(-26, -4)
+memory_id = "santos_dumont"
+
+[node name="AchievementMiniature" type="ColorRect" parent="."]
+visible = false
+offset_left = 18.0
+offset_top = -12.0
+offset_right = 34.0
+offset_bottom = 4.0
+color = Color(0.96, 0.82, 0.22, 1)
+
+[node name="WingsVisual" type="ColorRect" parent="AchievementMiniature"]
+layout_mode = 0
+offset_left = -5.0
+offset_top = 6.0
+offset_right = 21.0
+offset_bottom = 10.0
+color = Color(1, 0.92, 0.45, 1)
+
+[node name="TrophyLabel" type="Label" parent="AchievementMiniature"]
+layout_mode = 0
+offset_left = -20.0
+offset_top = -18.0
+offset_right = 36.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 9
+text = "14-bis (1906)"
+horizontal_alignment = 1

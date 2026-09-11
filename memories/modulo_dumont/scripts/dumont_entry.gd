@@ -6,14 +6,21 @@ extends BaseMemory
 ## Herda de BaseMemory, assegurando o desacoplamento e o contrato de dados.
 
 @onready var status_label: Label = $CanvasLayer/Panel/Margin/VBox/StatusLabel
-@onready var return_button: Button = $CanvasLayer/Panel/Margin/VBox/ReturnButton
+@onready var puzzle_button: Button = $CanvasLayer/Panel/Margin/VBox/PuzzleButton
 @onready var complete_button: Button = $CanvasLayer/Panel/Margin/VBox/CompleteButton
+@onready var return_button: Button = $CanvasLayer/Panel/Margin/VBox/ReturnButton
 
 
 func _ready() -> void:
 	memory_id = "modulo_dumont"
 	return_button.pressed.connect(_on_return_pressed)
 	complete_button.pressed.connect(_on_complete_pressed)
+	if puzzle_button != null:
+		puzzle_button.pressed.connect(_on_puzzle_pressed)
+
+
+func _on_puzzle_pressed() -> void:
+	get_tree().change_scene_to_file("res://memories/modulo_dumont/scenes/engineering_puzzle.tscn")
 
 
 func _on_memory_initialized() -> void:

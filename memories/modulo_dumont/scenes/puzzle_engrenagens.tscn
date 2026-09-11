@@ -1,0 +1,131 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://memories/modulo_dumont/scripts/puzzle_engrenagens.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://hub/scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://core/item_dispenser.tscn" id="3_dispenser"]
+[ext_resource type="PackedScene" path="res://core/item_slot.tscn" id="4_slot"]
+
+[node name="PuzzleEngrenagens" type="Node2D"]
+script = ExtResource("1_manager")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.14, 0.16, 0.2, 1)
+
+[node name="MachineWall" type="ColorRect" parent="Background"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 220.0
+offset_right = 1052.0
+offset_bottom = 380.0
+color = Color(0.2, 0.23, 0.28, 1)
+
+[node name="PistonMachine" type="ColorRect" parent="Background/MachineWall"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 160.0
+offset_bottom = 140.0
+color = Color(0.35, 0.28, 0.22, 1)
+
+[node name="Label" type="Label" parent="Background/MachineWall/PistonMachine"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 30.0
+offset_right = 135.0
+offset_bottom = 90.0
+text = "🚂 Pistão a Vapor
+(Oscilatório)"
+horizontal_alignment = 1
+
+[node name="MillMachine" type="ColorRect" parent="Background/MachineWall"]
+layout_mode = 0
+offset_left = 772.0
+offset_top = 20.0
+offset_right = 912.0
+offset_bottom = 140.0
+color = Color(0.25, 0.35, 0.28, 1)
+
+[node name="Label" type="Label" parent="Background/MachineWall/MillMachine"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 30.0
+offset_right = 135.0
+offset_bottom = 90.0
+text = "⚙️ Despolpador
+(Rotação)"
+horizontal_alignment = 1
+
+[node name="GearSlots" type="Node2D" parent="."]
+
+[node name="SlotMotor" parent="GearSlots" instance=ExtResource("4_slot")]
+position = Vector2(400, 300)
+slot_id = "slot_motor"
+
+[node name="SlotIntermediario" parent="GearSlots" instance=ExtResource("4_slot")]
+position = Vector2(576, 300)
+slot_id = "slot_intermediario"
+
+[node name="SlotMoinho" parent="GearSlots" instance=ExtResource("4_slot")]
+position = Vector2(750, 300)
+slot_id = "slot_moinho"
+
+[node name="Dispensers" type="Node2D" parent="."]
+
+[node name="DispenserPequena" parent="Dispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(440, 150)
+item_id = "engrenagem_pequena"
+item_display_name = "Engrenagem Pequena"
+
+[node name="DispenserGrande" parent="Dispensers" instance=ExtResource("3_dispenser")]
+position = Vector2(712, 150)
+item_id = "engrenagem_grande"
+item_display_name = "Engrenagem Grande"
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(576, 480)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 110.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
+
+[node name="Panel" type="PanelContainer" parent="HUD/Margin"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Margin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "⚙️ CAPÍTULO 1: MOVIMENTO CIRCULAR (FAZENDA ARINDEÚVA)"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+text = "Engrenagens acopladas: 0/3 (Alinhadas: 0/3)"
+horizontal_alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
+text = "Colete engrenagens nos suportes ao norte com [E] e encaixe-as para transmitir a rotação da máquina a vapor."
+horizontal_alignment = 1
+
+[node name="FinishButton" type="Button" parent="HUD/Margin/Panel/VBox"]
+visible = false
+layout_mode = 2
+text = "🏆 Concluir Capítulo 1 e Retornar ao Hub"
+
+[node name="ReturnButton" type="Button" parent="HUD/Margin/Panel/VBox"]
+layout_mode = 2
+text = "⬅ Sair da Memória e Voltar ao Hub"

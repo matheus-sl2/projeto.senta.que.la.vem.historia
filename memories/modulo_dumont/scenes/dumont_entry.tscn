@@ -65,6 +65,10 @@ O módulo é executado de forma independente do Hub."
 autowrap_mode = 3
 horizontal_alignment = 1
 
+[node name="PuzzleButton" type="Button" parent="CanvasLayer/Panel/Margin/VBox"]
+layout_mode = 2
+text = "🔧 Abrir Bancada de Engenharia (Desafio do 14-Bis)"
+
 [node name="CompleteButton" type="Button" parent="CanvasLayer/Panel/Margin/VBox"]
 layout_mode = 2
 text = "🏆 Simular Conclusão do Episódio (Desbloquear Artefato e Voltar)"

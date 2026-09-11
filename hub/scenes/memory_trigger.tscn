@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://hub/scripts/memory_trigger.gd" id="1_trigger"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_trigger"]
-radius = 48.0
+radius = 52.0
 
 [node name="MemoryTrigger" type="Area2D" node_paths=PackedStringArray("prompt_node")]
 collision_layer = 4
@@ -52,6 +52,9 @@ offset_right = 180.0
 offset_bottom = -28.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
 text = "Pressione [E] ou [Enter] para abrir a Memória de Santos Dumont"
 horizontal_alignment = 1
 vertical_alignment = 1

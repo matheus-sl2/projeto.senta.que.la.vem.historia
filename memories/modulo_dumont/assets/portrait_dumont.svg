@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2c3647"/>
+      <stop offset="100%" stop-color="#12161f"/>
+    </radialGradient>
+    <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5e08a"/>
+      <stop offset="50%" stop-color="#c99e32"/>
+      <stop offset="100%" stop-color="#7a5b16"/>
+    </linearGradient>
+    <linearGradient id="hatGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fdfbf7"/>
+      <stop offset="100%" stop-color="#e2dad0"/>
+    </linearGradient>
+    <clipPath id="circleClip">
+      <circle cx="64" cy="64" r="58"/>
+    </clipPath>
+  </defs>
+
+  <!-- Moldura Dourada Clássica -->
+  <circle cx="64" cy="64" r="62" fill="url(#goldBorder)"/>
+  <circle cx="64" cy="64" r="58" fill="url(#bgGrad)"/>
+
+  <!-- Conteúdo do Retrato com Clip Circular -->
+  <g clip-path="url(#circleClip)">
+    <!-- Paletó / Terno Escuro -->
+    <path d="M28 128 C30 96, 42 90, 64 90 C86 90, 98 96, 100 128 Z" fill="#1b1c24"/>
+    <!-- Lapelas -->
+    <path d="M48 90 L64 116 L54 128 L36 100 Z" fill="#292b36"/>
+    <path d="M80 90 L64 116 L74 128 L92 100 Z" fill="#292b36"/>
+    <!-- Colarinho Alto Branco -->
+    <polygon points="56,86 64,98 60,110 50,92" fill="#ede8df"/>
+    <polygon points="72,86 64,98 68,110 78,92" fill="#ede8df"/>
+    <!-- Gravata Borboleta / Fita -->
+    <polygon points="58,98 64,103 70,98 67,108 61,108" fill="#8c2323"/>
+
+    <!-- Pescoço -->
+    <rect x="58" y="76" width="12" height="14" fill="#d9ad8b"/>
+
+    <!-- Rosto -->
+    <ellipse cx="64" cy="62" rx="16" ry="19" fill="#e5bc99"/>
+    <!-- Orelhas -->
+    <ellipse cx="47" cy="63" rx="3.5" ry="5.5" fill="#d9ad8b"/>
+    <ellipse cx="81" cy="63" rx="3.5" ry="5.5" fill="#d9ad8b"/>
+
+    <!-- Olhos expressivos e sobrancelhas -->
+    <ellipse cx="57" cy="58" rx="2" ry="1.2" fill="#221b16"/>
+    <ellipse cx="71" cy="58" rx="2" ry="1.2" fill="#221b16"/>
+    <path d="M53 54 Q57 52 61 54" stroke="#4a3728" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M67 54 Q71 52 75 54" stroke="#4a3728" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+    <!-- Nariz refinado -->
+    <path d="M64 56 L62 67 L66 67" stroke="#c49572" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+
+    <!-- Bigode Fino Histórico de Santos Dumont -->
+    <path d="M55 72 Q64 69 64 74 Q64 69 73 72 Q64 76 55 72 Z" fill="#302218"/>
+
+    <!-- Boca sutil -->
+    <line x1="60" y1="77" x2="68" y2="77" stroke="#ab7759" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Cabelo nas laterais -->
+    <path d="M47 50 C46 58, 48 64, 50 64" stroke="#2b2019" stroke-width="3" fill="none"/>
+    <path d="M81 50 C82 58, 80 64, 78 64" stroke="#2b2019" stroke-width="3" fill="none"/>
+
+    <!-- Chapéu Panamá Icônico de Dumont -->
+    <!-- Aba do Chapéu curvada -->
+    <ellipse cx="64" cy="45" rx="33" ry="9" fill="url(#hatGrad)"/>
+    <ellipse cx="64" cy="46" rx="32" ry="7.5" fill="none" stroke="#d5cbbd" stroke-width="1"/>
+    <!-- Copa do Chapéu Panamá amassada no topo -->
+    <path d="M45 44 C45 27, 49 20, 60 22 C64 24, 68 22, 79 20 C83 27, 83 44, 83 44 Z" fill="url(#hatGrad)"/>
+    <path d="M54 22 C60 26, 68 26, 74 22" stroke="#cfc3b2" stroke-width="2" fill="none"/>
+    <!-- Fita Preta do Chapéu -->
+    <path d="M45 41 C54 44, 74 44, 83 41 L83 45 C74 48, 54 48, 45 45 Z" fill="#202229"/>
+  </g>
+
+  <!-- Brilho na borda dourada -->
+  <path d="M30 22 A58 58 0 0 1 64 6" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+</svg>
